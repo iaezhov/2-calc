@@ -13,6 +13,12 @@ const (
 	OperationMED = "MED"
 )
 
+var operationMap = map[string]func([]float64) float64{
+	OperationAVG: Avg,
+	OperationSUM: Sum,
+	OperationMED: Med,
+}
+
 func main() {
 	operation := scanOperation()
 	numbers := scanNumbers()
@@ -107,16 +113,11 @@ func Med(numbers []float64) float64 {
 }
 
 func calculateOperations(operation string, numbers []float64) float64 {
-	switch operation {
-	case OperationSUM:
-		return Sum(numbers)
-	case OperationAVG:
-		return Avg(numbers)
-	case OperationMED:
-		return Med(numbers)
-	default:
+	operationFunc := operationMap[operation]
+	if operationFunc == nil {
 		return 0
 	}
+	return operationFunc(numbers)
 }
 
 func outputResult(value float64) {
